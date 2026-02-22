@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Whiteboard Drawing App</title>
+
+<style>
+:root{
+  --bg:#020617;
+  --glass:rgba(15,23,42,0.7);
+  --accent:#38bdf8;
+  --text:#e2e8f0;
+}
+
+body{
+  margin:0;
+  font-family:Segoe UI, sans-serif;
+  background:radial-gradient(circle at top,#020617,#000);
+  color:var(--text);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  height:100vh;
+}
+
+/* Header */
+h1{
+  margin:15px 0 5px;
+  text-shadow:0 0 15px var(--accent);
+}
+
+/* Toolbar */
+.toolbar{
+  display:flex;
+  gap:15px;
+  padding:12px 20px;
+  background:var(--glass);
+  backdrop-filter:blur(10px);
+  border-radius:12px;
+  margin-bottom:10px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.6);
+}
+
+.toolbar label{
+  font-size:0.9rem;
+}
+
+button, input[type="color"], input[type="range"]{
+  cursor:pointer;
+}
+
+button{
+  padding:6px 12px;
+  border:none;
+  border-radius:8px;
+  background:linear-gradient(135deg,#38bdf8,#a78bfa);
+  color:white;
+  font-weight:600;
+}
+
+canvas{
+  background:white;
+  border-radius:12px;
+  box-shadow:0 20px 50px rgba(0,0,0,0.7);
+}
+</style>
+</head>
+<body>
+
+<h1>🎨 Whiteboard Drawing App</h1>
+
+<div class="toolbar">
+  <label>🎨 Color: <input type="color" id="colorPicker" value="#000000"></label>
+  <label>📏 Brush: <input type="range" id="brushSize" min="1" max="30" value="5"></label>
+  <button onclick="setEraser()">🧽 Eraser</button>
+  <button onclick="setBrush()">✏️ Brush</button>
+  <button onclick="clearCanvas()">🗑️ Clear</button>
+  <button onclick="downloadImage()">💾 Download</button>
+</div>
+
+<canvas id="canvas" width="1000" height="500"></canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let drawing = false;
+let erasing = false;
+
+function startDraw(e){
+  drawing = true;
+  draw(e);
+}
+
+function stopDraw(){
+  drawing = false;
+  ctx.beginPath();
+}
+
+function draw(e){
+  if(!drawing) return;
+
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+
+  ctx.lineWidth = document.getElementById("brushSize").value;
+  ctx.lineCap = "round";
+  ctx.strokeStyle = erasing ? "#ffffff" : document.getElementById("colorPicker").value;
+
+  ctx.lineTo(x, y);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+}
+
+canvas.addEventListener("mousedown", startDraw);
+canvas.addEventListener("mouseup", stopDraw);
+canvas.addEventListener("mousemove", draw);
+canvas.addEventListener("mouseleave", stopDraw);
+
+function clearCanvas(){
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+function setEraser(){
+  erasing = true;
+}
+
+function setBrush(){
+  erasing = false;
+}
+
+function downloadImage(){
+  const link = document.createElement("a");
+  link.download = "whiteboard-drawing.png";
+  link.href = canvas.toDataURL();
+  link.click();
+}
+</script>
+
+</body>
+</html>
